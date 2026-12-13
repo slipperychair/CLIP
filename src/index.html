@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#08090a" />
+    <meta name="color-scheme" content="dark" />
+    <title>CLIP — Clipboard Manager</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./main.js" defer></script>
+  </head>
+
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          <span class="brand-name">CLIP</span>
+          <span class="brand-version">PREVIEW</span>
+        </div>
+
+        <nav class="menu-bar" aria-label="Application menu">
+          <div class="menu-item">
+            <button class="menu-button" data-menu="file" type="button">
+              File
+            </button>
+          </div>
+          <div class="menu-item">
+            <button class="menu-button" data-menu="view" type="button">
+              View
+            </button>
+          </div>
+          <div class="menu-item">
+            <button class="menu-button" data-menu="settings" type="button">
+              Settings
+            </button>
+          </div>
+        </nav>
+
+        <div class="topbar-right">
+          <span class="privacy-indicator">
+            <span class="status-dot"></span>
+            LOCAL ONLY
+          </span>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <aside class="history-panel">
+          <div class="panel-heading">
+            <div class="panel-heading-copy">
+              <p class="eyebrow" id="panel-eyebrow">YOUR CLIPBOARD</p>
+              <h1><span id="panel-title">History</span> <span id="item-count">0</span></h1>
+            </div>
+
+            <div class="panel-heading-actions">
+              <button
+                class="icon-button"
+                id="new-collection"
+                type="button"
+                title="Create collection"
+                aria-label="Create collection"
+                hidden
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+              </button>
+              <button
+                class="icon-button"
+                id="clear-history"
+                type="button"
+                title="Clear history"
+                aria-label="Clear history"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="panel-mode-tabs" role="tablist" aria-label="Clipboard views">
+            <button class="panel-mode-tab active" data-panel-mode="history" type="button" role="tab" aria-selected="true">History</button>
+            <button class="panel-mode-tab" data-panel-mode="collections" type="button" role="tab" aria-selected="false">Collections</button>
+          </div>
+
+          <label class="search-box">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="10.8" cy="10.8" r="6.8" />
+              <path d="m16 16 4.5 4.5" />
+            </svg>
+            <input
+              id="search-input"
+              type="search"
+              placeholder="Search history..."
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <kbd>/</kbd>
+          </label>
+
+          <div class="filter-row" id="filter-row" aria-label="Filter history">
+            <button
+              class="filter-button active"
+              data-filter="all"
+              type="button"
+            >
+              All
+            </button>
+            <button class="filter-button" data-filter="text" type="button">
+              Text
+            </button>
+            <button class="filter-button" data-filter="link" type="button">
+              Links
+            </button>
+            <button class="filter-button" data-filter="image" type="button">
+              Images
+            </button>
+            <button class="filter-button" data-filter="file" type="button">
+              Files
+            </button>
+          </div>
+
+          <div class="history-toolbar">
+            <span id="list-description">RECENT ITEMS</span>
+            <div class="history-toolbar-actions">
+              <button id="back-to-collections" class="toolbar-back-button" type="button" hidden>
+                <span aria-hidden="true">←</span> Collections
+              </button>
+              <button id="sort-button" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M8 5v14M4.5 9 8 5l3.5 4M16 19V5m-3.5 10 3.5 4 3.5-4" />
+                </svg>
+                <span id="sort-label">Newest</span>
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="history-scroll"
+            id="history-list"
+            aria-live="polite"
+          ></div>
+
+          <div class="history-footer">
+            <span class="footer-key">↑</span>
+            <span class="footer-key">↓</span>
+            <span>Navigate</span>
+            <span class="footer-divider"></span>
+            <span class="footer-key">↵</span>
+            <span>Copy</span>
+          </div>
+        </aside>
+
+        <main class="detail-panel" id="detail-panel">
+          <section id="detail-view">
+            <div class="detail-heading">
+              <div>
+                <p class="eyebrow">ITEM DETAILS</p>
+                <h2 id="detail-title">Select an item</h2>
+              </div>
+
+              <div class="detail-actions" id="detail-actions">
+                <button class="action-button" id="pin-button" type="button">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m16 4 4 4-4 4v4l-4-4-4 8-1-1 8-8-4-4h4z" />
+                  </svg>
+                  <span>Pin</span>
+                </button>
+
+                <button class="action-button" id="collection-action-button" type="button">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h4l2 2h7A1.5 1.5 0 0 1 20 9.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z" />
+                    <path d="M12 11v6M9 14h6" />
+                  </svg>
+                  <span>Collections</span>
+                </button>
+
+                <button
+                  class="action-button primary-action"
+                  id="copy-button"
+                  type="button"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="8" y="8" width="12" height="12" rx="2" />
+                    <path
+                      d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"
+                    />
+                  </svg>
+                  <span>Copy again</span>
+                </button>
+
+                <button
+                  class="icon-button delete-button"
+                  id="delete-button"
+                  type="button"
+                  title="Delete item"
+                  aria-label="Delete item"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3"
+                    />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="detail-content" id="detail-content">
+              <div class="empty-state">
+                <div class="empty-symbol">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="8" y="8" width="12" height="12" rx="2" />
+                    <path
+                      d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"
+                    />
+                  </svg>
+                </div>
+                <h3>Your clipboard, organised.</h3>
+                <p>Select an item from your history to inspect its contents.</p>
+              </div>
+            </div>
+
+            <div class="detail-bottom" id="detail-bottom">
+              <div class="detail-meta">
+                <span class="meta-label">SOURCE</span>
+                <span id="detail-source">—</span>
+              </div>
+              <div class="detail-meta">
+                <span class="meta-label">COPIED</span>
+                <span id="detail-time">—</span>
+              </div>
+              <div class="detail-meta">
+                <span class="meta-label">TYPE</span>
+                <span id="detail-type">—</span>
+              </div>
+            </div>
+          </section>
+
+
+        </main>
+      </div>
+
+      <main class="settings-page" id="settings-page" hidden>
+        <header class="settings-page-header">
+          <div class="settings-page-title">
+            <p class="eyebrow">APPLICATION PREFERENCES</p>
+            <h1>Settings</h1>
+            <p class="settings-page-description">
+              Configure how CLIP captures clipboard data and behaves on your desktop.
+            </p>
+          </div>
+          <button class="action-button settings-back-button" id="back-to-history" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m14 5-7 7 7 7M7 12h13" />
+            </svg>
+            <span>Back to history</span>
+          </button>
+        </header>
+
+        <div class="settings-content">
+          <div class="settings-section">
+            <p class="settings-section-title">GENERAL</p>
+
+            <label class="setting-row">
+              <span>
+                <strong>Start with Windows</strong>
+                <small>Launch the installed CLIP app when you sign in to Windows.</small>
+              </span>
+              <input
+                class="toggle-input"
+                type="checkbox"
+                data-setting="startup"
+              />
+              <span class="toggle-switch"></span>
+            </label>
+
+            <label class="setting-row">
+              <span>
+                <strong>Background monitoring</strong>
+                <small
+                  >Continue capturing clipboard updates while the window is hidden.</small
+                >
+              </span>
+              <input
+                class="toggle-input"
+                type="checkbox"
+                data-setting="background"
+                checked
+              />
+              <span class="toggle-switch"></span>
+            </label>
+
+            <label class="setting-row">
+              <span>
+                <strong>Advanced capture</strong>
+                <small>Also capture images and copied file or folder references. Off by default.</small>
+              </span>
+              <input
+                class="toggle-input"
+                type="checkbox"
+                id="advanced-capture-enabled"
+              />
+              <span class="toggle-switch"></span>
+            </label>
+          </div>
+
+          <div class="settings-section">
+            <p class="settings-section-title">WINDOW BEHAVIOUR</p>
+
+            <div class="setting-row">
+              <span>
+                <strong>Show or focus CLIP</strong>
+                <small>Open CLIP from any application, or bring its existing window forward.</small>
+              </span>
+              <span class="locked-setting">CTRL + ALT + SPACE</span>
+            </div>
+
+            <div class="setting-row">
+              <span>
+                <strong>Hide CLIP</strong>
+                <small>Press Escape while the History page is active. Clipboard monitoring continues.</small>
+              </span>
+              <span class="locked-setting">ESC</span>
+            </div>
+
+            <label class="setting-row setting-select-row">
+              <span>
+                <strong>When the window is closed</strong>
+                <small>Choose what the close button should do.</small>
+              </span>
+              <select id="close-behaviour">
+                <option value="hide">Hide to background</option>
+                <option value="exit">Exit CLIP</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="settings-section">
+            <p class="settings-section-title">PRIVACY</p>
+
+            <div class="setting-row">
+              <span>
+                <strong>Clear history on exit</strong>
+                <small>Clipboard entries remain in memory only.</small>
+              </span>
+              <span class="locked-setting">ALWAYS ON</span>
+            </div>
+
+            <div class="privacy-note">
+              <span class="status-dot"></span>
+              <p>
+                CLIP is designed to keep clipboard history on this device.
+                Clipboard entries will not be saved to a database or
+                uploaded.
+              </p>
+            </div>
+          </div>
+
+          <p class="prototype-note">
+            Window preferences are saved locally. Clipboard history remains in memory only
+            and is cleared when CLIP exits. Advanced capture resets for each session.
+          </p>
+        </div>
+      </main>
+
+      <footer class="statusbar">
+        <div class="status-left">
+          <span class="status-dot"></span>
+          <span>DEMO MODE</span>
+          <span class="status-separator">/</span>
+          <span>LOCAL SESSION</span>
+        </div>
+        <div class="status-right">
+          <span id="status-message">Ready</span>
+          <span class="status-separator">·</span>
+          <span>CLIP 0.1.0</span>
+        </div>
+      </footer>
+    </div>
+
+    <div class="menu-popover" id="menu-popover" hidden></div>
+
+    <div class="collection-dialog-backdrop" id="collection-dialog" hidden>
+      <section class="collection-dialog" role="dialog" aria-modal="true" aria-labelledby="collection-dialog-title">
+        <header class="collection-dialog-header">
+          <div>
+            <p class="eyebrow" id="collection-dialog-eyebrow">TEMPORARY COLLECTIONS</p>
+            <h2 id="collection-dialog-title">Create collection</h2>
+          </div>
+          <button class="icon-button" id="collection-dialog-close" type="button" aria-label="Close dialog">×</button>
+        </header>
+        <div class="collection-dialog-body" id="collection-dialog-body"></div>
+        <footer class="collection-dialog-footer">
+          <button class="action-button" id="collection-dialog-cancel" type="button">Cancel</button>
+          <button class="action-button primary-action" id="collection-dialog-confirm" type="button">Create</button>
+        </footer>
+      </section>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
